@@ -1,0 +1,273 @@
+@import url('https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&display=swap');
+
+/* ===== STRUTTURA FLAT & PULITA ===== */
+:host {
+  display: block;
+}
+
+.dashboard-container {
+  width: 100%;
+  min-height: 100vh;
+  background-color: #f8fafc; /* Grigio chiarissimo per defaticare la vista */
+  font-family: 'Jost', sans-serif;
+  padding: 40px 10%; /* Padding generoso per creare respiro nel layout */
+  box-sizing: border-box;
+}
+
+/* ===== HEADER CON AVATAR ===== */
+/* Layout della testata che separa le informazioni utente dai pulsanti di navigazione */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 40px;
+  padding-bottom: 25px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+/* Cerchio avatar con gradiente lilla, coordinato con il brand dell'app */
+.avatar-circle {
+  width: 64px;
+  height: 64px;
+  background: linear-gradient(135deg, #7D7DFA, #a0a0ff);
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: 600;
+  box-shadow: 0 4px 10px rgba(125, 125, 250, 0.3);
+}
+
+.header-texts h1 {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+  letter-spacing: -0.5px;
+}
+
+.header-texts p {
+  margin: 5px 0 0 0;
+  color: #64748b;
+  font-size: 0.95rem;
+}
+
+/* Bottone di ritorno con stile "Outline" minimalista */
+.back-btn {
+  background: white;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: 500;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.back-btn:hover {
+  border-color: #7D7DFA;
+  color: #7D7DFA;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+/* ===== GRIGLIA FORM ===== */
+.form-section {
+  max-width: 900px;
+  /* Animazione di entrata fluida verso l'alto */
+  animation: fadeIn 0.4s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Utilizzo di CSS Grid per allineare i campi del modulo in due colonne */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  column-gap: 30px;
+  row-gap: 30px;
+}
+
+/* Classe per estendere un input su entrambe le colonne (es. nome wallet o azioni globali) */
+.full-width {
+  grid-column: span 2;
+}
+
+/* ===== INPUT STILE "PREMIUM" ===== */
+.form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Etichette degli input: piccole, in maiuscolo e distanziate */
+.form-group label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+  color: #64748b;
+  margin-bottom: 8px;
+}
+
+/* Testo di aiuto sotto i campi per guidare l'utente */
+.form-group small {
+  margin-top: 6px;
+  color: #94a3b8;
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: 12px 16px;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 1rem;
+  color: #1e293b;
+  font-family: 'Jost', sans-serif;
+  transition: all 0.2s ease-in-out;
+  box-sizing: border-box;
+}
+
+/* Effetto Focus: aggiunge un alone lilla (ring) per evidenziare il campo attivo */
+.form-group input:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: #7D7DFA;
+  box-shadow: 0 0 0 4px rgba(125, 125, 250, 0.15);
+  background-color: #ffffff;
+}
+
+/* ===== LISTA MEMBRI (Layout orizzontale per ogni riga) ===== */
+.members-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.members-list li {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  padding: 12px 15px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.members-list li:hover {
+  border-color: #cbd5e1;
+  transform: translateX(2px);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+}
+
+.member-name {
+  font-weight: 500;
+  color: #334155;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Bottone per rimuovere un utente dal wallet condiviso */
+.btn-remove-small {
+  background-color: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-remove-small:hover {
+  background-color: #fecaca;
+}
+
+/* ===== BOTTONE SALVA PRINCIPALE ===== */
+.btn-save {
+  background-color: #7D7DFA;
+  color: white;
+  border: none;
+  padding: 14px 30px;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 6px -1px rgba(125, 125, 250, 0.3);
+  width: 100%;
+  margin-top: 10px;
+}
+
+.btn-save:hover {
+  background-color: #6363e0;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 15px -3px rgba(125, 125, 250, 0.4);
+}
+
+/* ===== DANGER ZONE (Sezione critica per eliminazione) ===== */
+/* Stile visivo che comunica cautela attraverso l'uso del colore rosso e del bordo tratteggiato */
+.danger-zone {
+  margin-top: 20px;
+  padding: 20px;
+  border: 1px dashed #fca5a5;
+  background-color: #fef2f2;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.btn-danger {
+  background-color: #ef4444;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+  width: 100%;
+}
+
+/* ===== FEEDBACK MESSAGES ===== */
+/* Box per comunicare l'esito delle operazioni (Successo/Errore) */
+.feedback-box {
+  padding: 15px;
+  margin-bottom: 30px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.success { background: #eff6ff; color: #1d4ed8; border: 1px solid #dbeafe; }
+.error { background: #fef2f2; color: #991b1b; border: 1px solid #fee2e2; }
+
+/* RESPONSIVE: Ottimizzazione per dispositivi mobili (Stacking dei campi) */
+@media (max-width: 768px) {
+  .dashboard-container { padding: 20px; }
+  .form-grid { grid-template-columns: 1fr; } /* I campi passano da due colonne a una riga singola */
+  .full-width { grid-column: span 1; }
+  .header-left { width: 100%; }
+}
