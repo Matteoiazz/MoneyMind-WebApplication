@@ -2,10 +2,8 @@ package com.example.backend.controller;
 
 import com.example.backend.entity.Transaction;
 import com.example.backend.entity.TransactionType;
-import com.example.backend.repository.TransactionRepository;
 import com.example.backend.service.TransactionService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,13 +21,12 @@ public class TransactionController {
   @Autowired
   private TransactionService transactionService;
 
-  @Autowired
-  private TransactionRepository transactionRepository;
 
   @GetMapping("/wallet/{walletId}")
   public List<Transaction> getTransactionsByWallet(@PathVariable Long walletId) {
-    List<Transaction> list = transactionRepository.findByWalletId(walletId);
-    Collections.reverse(list); // Inverte l'ordine della lista prima di mandarla ad Angular
+    List<Transaction> list = transactionService.getTransactionsByWalletId(walletId);
+
+    Collections.reverse(list);
     return list;
   }
 
@@ -47,7 +44,9 @@ public class TransactionController {
 
       // Gestione sicura dei numeri
       Object amountObj = payload.get("amount");
-      t.setAmount(new BigDecimal(amountObj.toString()));
+      if (amountObj != null) {
+        t.setAmount(new BigDecimal(amountObj.toString()));
+      }
 
       // Gestione data (se arriva come stringa)
       if (payload.get("date") != null) {
@@ -58,9 +57,10 @@ public class TransactionController {
 
       // Gestione Enum Type
       String typeStr = (String) payload.get("type");
-      t.setType(TransactionType.valueOf(typeStr));
+      if (typeStr != null) {
+        t.setType(TransactionType.valueOf(typeStr));
+      }
 
-      // Salviamo tramite il service
       Transaction saved = transactionService.saveTransaction(userId, walletId, t);
       return ResponseEntity.ok(saved);
 
@@ -72,6 +72,16 @@ public class TransactionController {
 
   @GetMapping("/recent/{userId}")
   public List<Transaction> getRecentTransactions(@PathVariable Long userId) {
-    return transactionRepository.findByUserIdOrderByDateDesc(userId, PageRequest.of(0, 5));
+    return transactionService.getRecentTransactions(userId);
+  }
+
+  @DeleteMapping("/{id}")
+  public ResponseEntity<?> deleteTransaction(@PathVariable Long id) {
+    try {
+      transactionService.deleteTransaction(id);
+      return ResponseEntity.ok().build();
+    } catch (Exception e) {
+      return ResponseEntity.badRequest().body("Errore eliminazione");
+    }
   }
 }

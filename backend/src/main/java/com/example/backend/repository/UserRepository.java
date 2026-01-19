@@ -1,16 +1,22 @@
 package com.example.backend.repository;
 
 import com.example.backend.entity.User;
-import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.List;
 import java.util.Optional;
 
-public interface UserRepository extends JpaRepository<User, Long> {
+public interface UserRepository {
+
+  User save(User user);
+  Optional<User> findById(Long id);
+  List<User> findAll();
+  void deleteById(Long id);
+
   Optional<User> findByEmail(String email);
   Optional<User> findByUsername(String username);
+  Optional<User> findByResetToken(String resetToken);
 
   boolean existsByEmail(String email);
   boolean existsByUsername(String username);
 
-  //Trova utente tramite il token di reset
-  Optional<User> findByResetToken(String resetToken);
+  void addRelationUserWallet(Long userId, Long walletId);
 }

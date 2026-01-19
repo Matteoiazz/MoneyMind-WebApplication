@@ -2,12 +2,14 @@ package com.example.backend.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 import java.time.LocalDate;
 import java.math.BigDecimal;
 
 @Entity
-@Data
+@Getter
+@Setter
 @Table(name = "transactions")
 public class Transaction {
 
@@ -26,7 +28,7 @@ public class Transaction {
   @Enumerated(EnumType.STRING)
   private TransactionType type;
 
-  // --- RELAZIONI (FIX LOOP INFINITO) ---
+  // --- RELAZIONI ---
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "user_id", nullable = false)

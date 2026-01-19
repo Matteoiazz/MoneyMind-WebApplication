@@ -12,28 +12,23 @@ public class PortfolioProxy extends Portfolio {
   @JsonIgnore
   private InvestmentRepository investmentRepository;
 
-  public PortfolioProxy(Long id, String nome, InvestmentRepository repo) {
+  public PortfolioProxy(Long id, String nome, double totalInvested, InvestmentRepository repo) {
     super();
     this.setId(id);
     this.setName(nome);
+    this.setTotalInvested(totalInvested); // Ora lo settiamo qui
     this.investmentRepository = repo;
 
-    // L'Entity Portfolio inizializza la lista come "new ArrayList()".
-    // Dobbiamo forzarla a NULL, altrimenti il controllo "if (== null)" sotto fallisce
-    // e non scarica mai i dati dal DB.
     super.setInvestments(null);
   }
 
   @Override
   public List<Investment> getInvestments() {
     if (super.getInvestments() == null) {
-
-      System.out.println("--- 🛡️ PROXY PORTFOLIO ATTIVATO: Caricamento Lazy Investimenti per ID: " + this.getId() + " ---");
-
+      System.out.println("--- 🛡️ PROXY PORTFOLIO: Caricamento Lazy Investimenti per ID: " + this.getId() + " ---");
       List<Investment> realInvestments = investmentRepository.findByPortfolioId(this.getId());
       super.setInvestments(realInvestments);
     }
-
     return super.getInvestments();
   }
 }

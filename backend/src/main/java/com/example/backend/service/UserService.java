@@ -9,6 +9,7 @@ import com.example.backend.repository.WalletRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.Optional;
@@ -29,34 +30,38 @@ public class UserService {
   @Autowired
   private PasswordEncoder passwordEncoder;
 
-  // --- 1. REGISTRAZIONE (Genera il Codice di Recupero) ---
+  // --- 1. REGISTRAZIONE ---
+  @Transactional
   public User registerUser(User user) {
+    // A. Controllo esistenza email
     if (userRepository.findByEmail(user.getEmail()).isPresent()) {
       throw new RuntimeException("Email già registrata!");
     }
 
+    // B. Preparazione dati utente
     user.setPassword(passwordEncoder.encode(user.getPassword()));
-
-    // QUI GENERIAMO IL CODICE DI RECUPERO (es. "A1B2C3")
-    // Questo codice viene salvato nel DB e non cambierà.
     user.setResetToken(generateResetToken());
 
+    // C. Salvataggio Utente (JDBC)
     User savedUser = userRepository.save(user);
 
-    // Creazione Wallet Personale
+    // D. Creazione Wallet Personale
     Wallet personalWallet = new Wallet();
     personalWallet.setName("Mio Portafoglio");
     personalWallet.setPersonal(true);
     personalWallet.setActive(true);
     personalWallet.setMonthlyBudget(BigDecimal.ZERO);
+
     personalWallet.setAdmin(savedUser);
-    personalWallet.getMembers().add(savedUser);
     personalWallet.setInviteCode(UUID.randomUUID().toString().substring(0, 6).toUpperCase());
 
-    walletRepository.save(personalWallet);
-    savedUser.getWallets().add(personalWallet);
+    // E. Salvataggio Wallet
+    Wallet savedWallet = walletRepository.save(personalWallet);
 
-    return userRepository.save(savedUser);
+    // F. Relazione Manuale (Tabella Ponte)
+    userRepository.addRelationUserWallet(savedUser.getId(), savedWallet.getId());
+
+    return savedUser;
   }
 
   // --- 2. LOGIN ---
@@ -65,7 +70,7 @@ public class UserService {
     if (userOptional.isPresent()) {
       User user = userOptional.get();
       if (passwordEncoder.matches(password, user.getPassword())) {
-        return new UserProxy(user, transactionRepository);
+        return new UserProxy(user, transactionRepository, walletRepository);
       }
     }
     return null;
@@ -76,32 +81,26 @@ public class UserService {
     User user = userRepository.findById(id)
       .orElseThrow(() -> new RuntimeException("Utente non trovato"));
 
-    // Se l'utente è vecchio e non ha il token, generalo ORA.
     if (user.getResetToken() == null || user.getResetToken().isEmpty()) {
       user.setResetToken(generateResetToken());
       userRepository.save(user);
     }
 
-    return new UserProxy(user, transactionRepository);
+    return new UserProxy(user, transactionRepository, walletRepository);
   }
 
-  // --- 4. RESET PASSWORD CON CODICE DI RECUPERO ---
-
+  // --- 4. RESET PASSWORD ---
   public void resetPasswordWithRecoveryCode(String email, String recoveryCode, String newPassword) {
-    // A. Cerchiamo l'utente tramite email
     User user = userRepository.findByEmail(email)
       .orElseThrow(() -> new RuntimeException("Nessun utente trovato con questa email."));
 
-    // B. Controlliamo se il codice inserito corrisponde a quello nel DB
     String dbToken = user.getResetToken();
 
     if (dbToken == null || !dbToken.equalsIgnoreCase(recoveryCode.trim())) {
       throw new RuntimeException("Il codice di recupero non è corretto.");
     }
 
-    // C. Se è giusto, aggiorniamo la password
     user.setPassword(passwordEncoder.encode(newPassword));
-
     userRepository.save(user);
   }
 

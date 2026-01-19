@@ -2,29 +2,22 @@ package com.example.backend.repository;
 
 import com.example.backend.entity.Transaction;
 import com.example.backend.entity.Wallet;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
-
 import java.util.List;
+import java.util.Optional;
 
-public interface TransactionRepository extends JpaRepository<Transaction, Long> {
+public interface TransactionRepository {
+
+  Transaction save(Transaction transaction);
+
+  Optional<Transaction> findById(Long id);
+
+  void deleteById(Long id);
 
   List<Transaction> findByWalletId(Long walletId);
 
-  List<Transaction> findByWallet(Wallet wallet);
-
-  void deleteByWallet(Wallet wallet);
-
   List<Transaction> findByUserId(Long userId);
 
-  // Trova transazioni dell'utente, ordinate per data decrescente (per la dashboard)
-  List<Transaction> findByUserIdOrderByDateDesc(Long userId, Pageable pageable);
+  List<Transaction> findByUserIdOrderByDateDesc(Long userId, int limit);
 
-
-  @Modifying
-  @Query("DELETE FROM Transaction t WHERE t.wallet.id = :walletId")
-  void deleteByWalletId(@Param("walletId") Long walletId);
+  void deleteByWalletId(Long walletId);
 }

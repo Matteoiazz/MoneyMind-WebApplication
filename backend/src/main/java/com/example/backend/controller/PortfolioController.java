@@ -21,25 +21,32 @@ public class PortfolioController {
 
   @Autowired private PortfolioRepository portfolioRepository;
   @Autowired private UserRepository userRepository;
+
   @Autowired private MarketService marketService;
   @Autowired private InvestmentService investmentService;
   @Autowired private WalletRepository walletRepository;
 
-  // Serve al Proxy per poter caricare i dati "Lazy"
   @Autowired private InvestmentRepository investmentRepository;
 
 
   @GetMapping("/{userId}")
   public ResponseEntity<?> getPortfolioOverview(@PathVariable Long userId) {
-    User user = userRepository.findById(userId).orElse(null);
-    if (user == null) return ResponseEntity.notFound().build();
 
-    // Recuperiamo il portafoglio "grezzo" dal DB
-    Portfolio rawPortfolio = portfolioRepository.findByUser(user).orElse(new Portfolio());
+    User user = userRepository.findById(userId).orElse(null);
+    if (user == null) {
+      return ResponseEntity.notFound().build();
+    }
+
+    Portfolio rawPortfolio = portfolioRepository.findByUserId(userId).orElse(null);
+
+    if (rawPortfolio == null) {
+      return ResponseEntity.notFound().build();
+    }
 
     PortfolioProxy portfolioProxy = new PortfolioProxy(
       rawPortfolio.getId(),
       rawPortfolio.getName(),
+      rawPortfolio.getTotalInvested(),
       investmentRepository
     );
 
@@ -47,23 +54,24 @@ public class PortfolioController {
     List<PortfolioOverviewDTO.AssetPerformanceDTO> assetList = new ArrayList<>();
 
     double grandTotalValue = 0.0;
-    double grandTotalInvested = rawPortfolio.getTotalInvested(); // Questo dato ce l'abbiamo subito
+    double grandTotalInvested = rawPortfolio.getTotalInvested();
 
     if (portfolioProxy.getInvestments() != null) {
       for (Investment inv : portfolioProxy.getInvestments()) {
 
         if (inv.getQuantity() <= 0.0001) continue;
 
-        // --- Logica Calcoli  ---
         double livePrice = marketService.getCurrentPrice(inv.getSymbol());
+
         if (livePrice == 0) livePrice = inv.getAverageBuyPrice();
 
         double currentValue = inv.getQuantity() * livePrice;
         double costBasis = inv.getQuantity() * inv.getAverageBuyPrice();
 
+        // Riempiamo il DTO del singolo asset
         PortfolioOverviewDTO.AssetPerformanceDTO dto = new PortfolioOverviewDTO.AssetPerformanceDTO();
         dto.setSymbol(inv.getSymbol());
-        dto.setName(inv.getName()); // Se non hai il campo name in Investment, togli questa riga o aggiungilo all'Entity
+        dto.setName(inv.getName());
         dto.setQuantity(inv.getQuantity());
         dto.setAvgBuyPrice(inv.getAverageBuyPrice());
         dto.setCurrentPrice(livePrice);

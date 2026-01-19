@@ -7,7 +7,6 @@ import com.example.backend.repository.TransactionRepository;
 import com.example.backend.repository.UserRepository;
 import com.example.backend.repository.WalletRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,7 +27,6 @@ public class TransactionService {
   // 1. SALVATAGGIO
   @Transactional
   public Transaction saveTransaction(Long userId, Long walletId, Transaction transaction) {
-    // Carichiamo l'utente REALE dal DB
     User user = userRepository.findById(userId)
       .orElseThrow(() -> new RuntimeException("Utente non trovato"));
 
@@ -39,7 +37,6 @@ public class TransactionService {
       throw new RuntimeException("Questo portafoglio è stato congelato. Impossibile aggiungere spese.");
     }
 
-    // Colleghiamo le entità reali
     transaction.setUser(user);
     transaction.setWallet(wallet);
 
@@ -53,7 +50,7 @@ public class TransactionService {
 
   // 3. ULTIMI MOVIMENTI
   public List<Transaction> getRecentTransactions(Long userId) {
-    return transactionRepository.findByUserIdOrderByDateDesc(userId, PageRequest.of(0, 5));
+    return transactionRepository.findByUserIdOrderByDateDesc(userId, 5);
   }
 
   // 4. ELIMINAZIONE
