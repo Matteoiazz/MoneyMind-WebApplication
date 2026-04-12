@@ -100,6 +100,18 @@ public class MarketService {
       } catch (Exception e) {
         System.out.println("⚠️ Errore API per " + asset.getSymbol() + ": " + e.getMessage());
       }
+
+      // ==============================================================
+      // 🛑 IL FRENO A MANO (Anti-Blocco Finnhub 429)
+      // ==============================================================
+      // Facciamo 2 chiamate per asset. Limite Finnhub = 1 chiamata/sec.
+      // Aspettiamo 2 secondi prima di passare all'asset successivo.
+      try {
+        Thread.sleep(2000);
+      } catch (InterruptedException ie) {
+        Thread.currentThread().interrupt();
+        System.out.println("⚠️ Pausa interrotta!");
+      }
     }
 
     // AGGIORNAMENTO CACHE
@@ -146,7 +158,7 @@ public class MarketService {
   }
 
   // ================================================================
-  // CLASSI INTERNE PER MAPPARE IL JSON (
+  // CLASSI INTERNE PER MAPPARE IL JSON ()
   // ================================================================
 
   private static class FinnhubQuote {
